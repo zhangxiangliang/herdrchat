@@ -18,7 +18,7 @@ shift 3
 cd "${dir}" && "$@" | head -c "$(cat "${dir}/cap")"
 `, { mode: 0o755 });
 process.env.HERDRCHAT_HC = fake;
-const { logAfter, logTail } = await import('../lib/core/home.mjs');
+const { homeFile, logAfter, logTail, noSuchFile } = await import('../lib/core/home.mjs');
 const { startCursor } = await import('../lib/core/cursor.mjs');
 
 const at = (i) => new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString();
@@ -50,4 +50,22 @@ test('a line longer than a piece is left out, and what follows it is still read'
   const size = fs.statSync(path.join(dir, 'c.jsonl')).size;
   const read = (await logTail('s', 'box', 'c.jsonl', size, size, 120)).filter(Boolean);
   assert.deepEqual(read, [lines[0], lines[2]]);
+});
+
+test('a log here is read by its last bytes, as far back as its cursor, and comes out as the whole of it would', async () => {
+  // 3 MB of lines with characters of several bytes, so the first 2 MB read back cut one
+  const long = '日志'.repeat(200);
+  const all = Array.from({ length: 2000 }, (_, i) => line(i, `${i} ${long}`));
+  const file = path.join(dir, 'here.jsonl');
+  fs.writeFileSync(file, `${all.join('\n')}\n`);
+  const whole = (cursor) => all.map((l) => JSON.parse(l)).filter((e) => e.timestamp > cursor.at).map((e) => e.text);
+  for (const from of [1990, 300, 0]) {
+    const cursor = startCursor(at(from));
+    const got = await logAfter('s', null, file, cursor, items);
+    assert.deepEqual(got.map((it) => it.text), whole(cursor), `from ${from}`);
+  }
+  assert.equal(await homeFile('s', null, file, { tail: 3 }), [...all.slice(-2), ''].join('\n'));
+  assert.equal(await homeFile('s', null, file, { tail: 1800 }), [...all.slice(-1799), ''].join('\n'));
+  const missing = await logAfter('s', null, path.join(dir, 'none.jsonl'), startCursor(at(0)), items).catch((err) => err);
+  assert.ok(noSuchFile(missing));
 });
