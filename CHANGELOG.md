@@ -1,3 +1,10 @@
+## [1.27.8](https://github.com/zhangxiangliang/herdrchat/compare/v1.27.7...v1.27.8) (2026-12-02)
+
+
+### Bug Fixes
+
+* a log here larger than the longest string is still read ([17ae698](https://github.com/zhangxiangliang/herdrchat/commit/17ae6989316d0e975b5d5d9d01ac71f3e445aa4c))
+
 ## [1.27.7](https://github.com/zhangxiangliang/herdrchat/compare/v1.27.6...v1.27.7) (2026-11-23)
 
 
