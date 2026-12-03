@@ -1,3 +1,10 @@
+## [1.27.9](https://github.com/zhangxiangliang/herdrchat/compare/v1.27.8...v1.27.9) (2026-12-03)
+
+
+### Bug Fixes
+
+* a diff in a Feishu card shows its lines, not a list of empty dots ([04d1e4e](https://github.com/zhangxiangliang/herdrchat/commit/04d1e4e3f09b5ddad39671cdd4b4f61b5bde6da7))
+
 ## [1.27.8](https://github.com/zhangxiangliang/herdrchat/compare/v1.27.7...v1.27.8) (2026-12-02)
 
 
