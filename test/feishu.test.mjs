@@ -220,6 +220,21 @@ test('a dialog\'s words in a Feishu card: their marks as entities, so they show 
   assert.equal(dialogMarkdown({ markdown: 'Run it\\?' }), 'Run it\\?');
 });
 
+test('a diff in a Feishu card is its lines, not a list: line marks as entities, its spaces kept', () => {
+  const nb = (n) => ' '.repeat(n);
+  const text = 'Edit a.json\n-     "Bash(ls:*)",\n+\t"x"\n  1. one\n---\n=\nok - not  a list';
+  assert.equal(dialogMarkdown({ body: [{ kind: 'plain', text }] }), [
+    'Edit a.json',
+    `&#45;${nb(5)}"Bash(ls:&#42;)",`,
+    `&#43;${nb(4)}"x"`,
+    `${nb(2)}1&#46; one`,
+    '&#45;--',
+    '&#61;',
+    `ok - not${nb(2)}a list`,
+  ].join('\n'));
+  assert.equal(markdownOf([{ kind: 'you', text: '- not a list' }]), '**You:**\n> &#45; not a list');
+});
+
 test('your words in a Feishu card: who in bold, then a quote of them as they are', () => {
   assert.equal(markdownOf([{ kind: 'you', text: 'fix *it*\n<b>' }]), '**You:**\n> fix &#42;it&#42;\n> &#60;b&#62;');
   assert.equal(markdownOf([{ kind: 'you', text: 'look', from: 't7 review', answerTo: 't1' }]), '**From t7 review** _(answer: t1)_\n> look');
